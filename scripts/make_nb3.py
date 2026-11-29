@@ -738,6 +738,48 @@ pd.DataFrame(rows).T.round(2)
 ''')
 md("F1")
 
+# ================================================================== Q8 control group
+md("H0")
+code(r'''
+# 8a. Dube's preferred estimate (QCEW synthetic DiD, fast food) with a wider "non-increaser" control group:
+# the 20 federal-minimum states plus the four states whose (higher) minimum wage did not change between
+# 2023Q4 and 2025Q3 -- Arkansas, Massachusetts, New Mexico and West Virginia.
+ST_NI = {**ab.STATES, **ab.NONINCREASERS}
+qc_ni = ab.load_qcew(ab.load_pop(ST_NI), ST_NI)
+oc_ni = ab.build_outcomes(qc_ni)
+CTRL_NI = ab.CONTROLS + list(ab.NONINCREASERS.values())
+
+
+def preferred(o, controls):
+    """Dube's preferred spec: QCEW fast-food synthetic DiD, employment-fitted weights, Panels A and B."""
+    r = ab.run_spec(o, 'DD', win_c, method='sdid', controls=controls, placebo_pool='controls')
+    w = ab.sdid_weights(ab.wide(o, 'DD_emp'), 'CA', controls, win_c)['omega']
+    row = {}
+    for p in ['A', 'B']:
+        row[(p, 'wage')], row[(p, 'emp')] = r.loc[(p, 'wage'), 'effect'], r.loc[(p, 'emp'), 'effect']
+        row[(p, 'emp SE')], row[(p, 'emp p')] = r.loc[(p, 'emp'), 'se'], r.loc[(p, 'emp'), 'p_normal']
+        row[(p, 'OWE')] = row[(p, 'emp')] / row[(p, 'wage')]
+    row = {k: round(v, 3) for k, v in row.items()}
+    row[('', 'top states (%)')] = ', '.join(f'{k} {100 * v:.0f}' for k, v in w.sort_values(ascending=False).head(6).items() if v > 0.005)
+    return row
+
+ctrl_tab = pd.DataFrame({'Dube: 20 federal-minimum states': preferred(oc_ni, ab.CONTROLS),
+                         'non-increasers: 20 + AR, MA, NM, WV': preferred(oc_ni, CTRL_NI)}).T
+ctrl_tab.round(3)
+''')
+md("H1")
+code(r'''
+# 8b. Dube's own earlier critique: are control states from one region driving the answer?
+# Re-run the preferred spec dropping each Census region of control states in turn.
+regional = {'all 20 (Dube)': preferred(oc, ab.CONTROLS)}
+for reg, sts in ab.REGIONS.items():
+    regional[f'without the {reg} ({len(sts)} states)'] = preferred(oc, [c for c in ab.CONTROLS if c not in sts])
+regional = pd.DataFrame(regional).T
+print('control states by region:', {k: ', '.join(v) for k, v in ab.REGIONS.items()})
+regional.round(3)
+''')
+md("H2")
+
 # ================================================================== scorecard
 md("G0")
 code(r'''

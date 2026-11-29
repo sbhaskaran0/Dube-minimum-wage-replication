@@ -20,6 +20,46 @@ Notebook 1 rebuilt Dube's data and showed that simple before-and-after compariso
 All estimation code lives in `scripts/ab1228.py`, so notebook 3 (the critique) can reuse it.
 """
 
+TEXT["BG"] = r"""
+## Background: what we are replicating
+
+**Premise.** On April 1, 2024, California's AB 1228 set a \$20 minimum wage for fast-food chains with 60+ locations. Dube compares California with 20 states that stayed at the federal \$7.25, to ask whether pay rose and whether jobs were lost. Notebook 1 covers the data in detail.
+
+| | |
+|---|---|
+| **Treated state** | California |
+| **Control states** | 20 states at the federal \$7.25 minimum |
+| **Industry** | Fast food (NAICS 722513, limited-service restaurants) |
+| **Data** | QCEW 2015Q1–2025Q3; QWI 2015Q1–2024Q4; COVID quarters (2020–21) dropped |
+| **Post-period** | 2024Q2 onward (2024Q1 skipped as a transition quarter) |
+
+| Dependent variable (log, seasonally adjusted) | Source |
+|---|---|
+| Average weekly wage | QCEW |
+| Average monthly earnings | QWI |
+| Fast-food jobs per resident | QCEW, QWI |
+| Separations per job | QWI |
+
+**Key summary number.** The own-wage elasticity (OWE) is the % change in jobs ÷ the % change in wages. Dube calls an OWE above −0.4 "small".
+
+| Model | What it compares |
+|---|---|
+| **DD** (his eq. 1, event study) | California fast food vs population-weighted control states |
+| **DDD** × 3 | Same, after first subtracting a comparison sector within each state: full-service restaurants, a low-wage composite, or all other private jobs |
+| **SDID / SDDD** (his preferred) | Same as DD/DDD, but the controls are reweighted into a "synthetic California" that tracks its pre-2024 path |
+
+| Reported as | "Before" period |
+|---|---|
+| Panel A | the single quarter 2023Q4 |
+| Panel B | the average of 2022Q1–2023Q3 |
+
+**Standard errors** come from the Ferman–Pinto placebo method: each control state is treated as a fake California, and the spread of those 20 fake effects sets the standard error.
+
+**What we replicate:** Table 1 (QCEW), Table 2 (QWI), Table C1 (SDID settings), and Figures 2 and 3.
+
+**His headline result:** wages up about 7%, with a preferred OWE of about −0.04.
+"""
+
 TEXT["S0"] = r"""
 ## 0. Setup
 

@@ -19,6 +19,13 @@ STATES = {'06': 'CA', '01': 'AL', '13': 'GA', '19': 'IA', '16': 'ID', '18': 'IN'
           '21': 'KY', '22': 'LA', '28': 'MS', '37': 'NC', '38': 'ND', '33': 'NH', '40': 'OK',
           '42': 'PA', '45': 'SC', '47': 'TN', '48': 'TX', '49': 'UT', '55': 'WI', '56': 'WY'}
 CONTROLS = [s for s in STATES.values() if s != 'CA']
+# States above $7.25 whose minimum wage did not change between 2023Q4 and 2025Q3 (DOL state minimum wage
+# history: same rate on Jan 1 2023 or earlier, Jan 1 2024 and on DOL's Nov 2026 "State Minimum Wage Laws" page)
+NONINCREASERS = {'05': 'AR', '25': 'MA', '35': 'NM', '54': 'WV'}
+REGIONS = {'South': ['AL', 'GA', 'KY', 'LA', 'MS', 'NC', 'OK', 'SC', 'TN', 'TX'],
+           'Mountain West': ['ID', 'UT', 'WY'],
+           'Midwest': ['IA', 'IN', 'KS', 'ND', 'WI'],
+           'Northeast': ['NH', 'PA']}
 
 
 def Q(s):
@@ -41,8 +48,9 @@ SPEC_LABELS = {'DD': 'Fast food (DD)', 'FS': 'vs Full-service', 'LW': 'vs Low-wa
 
 
 # ============================================================== data
-def load_pop():
+def load_pop(states=None):
     """Quarterly state population, log-linear between July-1 (Q3) anchors (Dube Section 2.1)."""
+    states = STATES if states is None else states
     pop10 = pd.read_csv(RAW / 'census_pop' / 'sc-est2020int-alldata6.csv', encoding='latin-1')
     pop10 = pop10[(pop10['SEX'] == 0) & (pop10['ORIGIN'] == 0)]
     pop10 = pop10.groupby('STATE')[[f'POPESTIMATE{y}' for y in range(2010, 2020)]].sum()
@@ -50,8 +58,8 @@ def load_pop():
     pop20 = pop20[pop20['SUMLEV'] == 40].set_index('STATE')[[f'POPESTIMATE{y}' for y in range(2020, 2026)]]
     pa = pop10.join(pop20, how='inner')
     pa.columns = [int(c[-4:]) for c in pa.columns]
-    pa.index = [STATES.get(f'{s:02d}') for s in pa.index]
-    pa = pa.loc[list(STATES.values())]
+    pa.index = [states.get(f'{s:02d}') for s in pa.index]
+    pa = pa.loc[list(states.values())]
 
     quarters = pd.period_range('2015Q1', '2025Q4', freq='Q')
     t = quarters.year * 4 + (quarters.quarter - 1)
@@ -66,13 +74,14 @@ def load_pop():
     return pd.concat(rows, ignore_index=True)
 
 
-def load_qcew(pop_q=None):
+def load_qcew(pop_q=None, states=None):
     """State x quarter QCEW panel: employment and average weekly wage by sector (Dube Section 2.3)."""
-    pop_q = load_pop() if pop_q is None else pop_q
+    states = STATES if states is None else states
+    pop_q = load_pop(states) if pop_q is None else pop_q
     q = pd.read_csv(RAW / 'qcew' / 'qcew_state_private_2015_2025.csv',
                     dtype={'area_fips': str, 'own_code': str, 'industry_code': str,
                            'agglvl_code': str, 'size_code': str})
-    q['state'] = q['area_fips'].str[:2].map(STATES)
+    q['state'] = q['area_fips'].str[:2].map(states)
     q = q[q['state'].notna()].copy()
     q['yq'] = pd.PeriodIndex.from_fields(year=q['year'], quarter=q['qtr'], freq='Q')
     sup = q['disclosure_code'].eq('N')

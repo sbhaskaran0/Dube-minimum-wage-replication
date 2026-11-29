@@ -13,7 +13,8 @@ Notebook 2 showed that Dube's headline results replicate with today's data. This
 | 4 | Standard errors. With only one treated state, which ways of computing standard errors can we trust, and is his placebo method one of them? |
 | 5 | Weights. Does weighting by population fix the unequal noise across states (heteroskedasticity)? |
 | 6 | The regression checks from our ghost-gun project: normality, functional form, fixed effects, influential points, power. |
-| 7 | Scorecard |
+| 8 | The control group. Does using the 20 federal-minimum states drive the answer? We test a wider "non-increaser" group, and Dube's own earlier criticism of distant controls. |
+| 9 | Scorecard |
 
 Each section ends with a short verdict.
 
@@ -100,11 +101,11 @@ California's separation rate was already falling through 2023, so the earlier th
 
 **1i. Specification curve.** The chart collects all 81 QCEW estimates from this section.
 
-**Verdict on question 1. Mostly yes, Dube's conclusion survives, but his particular choices lean in his favor.**
+**Verdict on question 1. There are two separate answers here.**
 
-- **Where it holds.** Of the 81 OWEs, only 4 (5%) are below −0.4, and all 4 come from the pooled DD with a California trend line, an estimator that does not fit this data (see 1f). Every estimate from his own two estimators stays above −0.4.
-- **Where his choices lean his way.** Within that range, dropping COVID, starting in 2015 and using 2023Q4 as the base each push his preferred synthetic estimate toward zero. Reasonable alternatives give OWEs of −0.1 to −0.26.
-- **What the reader should take from this.** The finding is "small", but "essentially zero" is too strong.
+- **Does his conclusion survive? Yes.** Of the 81 OWEs, only 4 (5%) are below −0.4, and all 4 come from the pooled DD with a California trend line, an estimator that does not fit this data (see 1f). Every estimate from his own two estimators stays above −0.4.
+- **Are his timing choices neutral? No.** Dropping COVID, starting the pre-period in 2015 and measuring from 2023Q4 each move his preferred estimate *toward zero*. Reasonable alternatives give OWEs of −0.1 to −0.26 instead of −0.04 to −0.08. Each choice has a defensible reason on its own, but they all point the same way.
+- **Why that matters.** Dube's earlier research consistently finds small employment effects, so a reader should notice when his judgment calls line up with that prior. The fair summary is "small", not "essentially zero".
 """
 
 TEXT["B0"] = r"""
@@ -269,21 +270,83 @@ TEXT["F1"] = r"""
 - **6h. Power.** With these standard errors, the smallest job loss we could reliably detect is about 1.3% (Panel A) to 1.8% (Panel B), an OWE of −0.17 to −0.26. Smaller effects than that could be present and go undetected. The data rule out *large* job losses (OWE below about −0.3), but not small ones.
 """
 
+TEXT["H0"] = r"""
+## 8. Are the 20 federal-minimum states the right control group?
+
+Dube's control group is the 20 states that stayed at the federal \$7.25 for the whole sample. They are "clean" because their minimum wage never changed. But a state's choice not to raise its minimum wage is not random. These are mostly Southern, Mountain-West and Plains states, with faster population growth and different economies from California. State fixed effects remove differences in *levels*. If these states were on a different *trend* from California, a difference-in-differences still mixes that trend into the estimated effect. Section 3 showed that this is a real problem for the simple DD: California was steadily catching up with them from 2015 to 2023.
+
+**8a. A wider control group.** Clemens, Edwards and Meer, whose study Dube critiques in his Appendix D, use "non-increasers": every state whose minimum wage did not change during the post-policy window, whatever its level. Using the Department of Labor's state minimum-wage history, four more states qualify for 2023Q4–2025Q3:
+
+- Arkansas: \$11 since 2021;
+- Massachusetts: \$15 since January 2023;
+- New Mexico: \$12 since January 2023;
+- West Virginia: \$8.75 since 2016.
+
+Florida and Virginia were flat at the start of 2024 but raised their minimums later in the window, so they are left out. We re-run only Dube's preferred estimate: the QCEW synthetic DiD for fast food, with state weights fitted on employment.
+"""
+
+TEXT["H1"] = r"""
+**What we found.** The wider control group changes almost nothing.
+
+- **Panel A:** OWE −0.080 with Dube's 20 states, −0.077 with the 24 non-increasers.
+- **Panel B:** −0.044 vs −0.038.
+- **The weights:** synthetic California is nearly the same (Idaho 56%, Utah 17%, Pennsylvania 8%, Texas 7%, Georgia 7%). Arkansas is the only new state to get weight, at 4%.
+
+So the result does not depend on drawing the line at exactly \$7.25. One caveat: Massachusetts and New Mexico raised their minimums in January 2023, inside the pre-period, but they get no weight, so this doesn't affect the result.
+
+**8b. Dube's own earlier criticism, turned on this paper.** Before this paper, Dube's best-known work was about this exact problem:
+
+- **Dube, Lester and Reich (2010)** compare counties on opposite sides of a state border.
+- **Allegretto, Dube and Reich (2011)** compare states only with others in the same Census division.
+
+Both argue that low-minimum-wage states, mostly in the South, grow on different trends from high-minimum-wage states. They show that using them as controls can produce fake job losses from minimum wages. Their fix is to compare like with like: nearby areas, or the same region.
+
+AB 1228 makes that fix impossible. California's neighbours (Oregon, Washington, Nevada, Arizona) all raised their own minimum wages, so every one of Dube's controls is far from California. Half of them are in the South. His defence is the synthetic DiD, which lets the data pick the control states that track California. That is the same idea as his regional controls, but it chooses on the outcome rather than on location.
+
+We test how much each region matters by dropping one Census region of control states at a time and re-running the preferred estimate.
+"""
+
+TEXT["H2"] = r"""
+**What we found.**
+
+- **Dropping the South, the Midwest or the Northeast changes little.** The Panel A OWE stays between −0.05 and −0.09, and the employment effect is never statistically significant. The Southern states that Dube's earlier work warned about are *not* what makes his estimate small.
+- **Dropping the Mountain West changes the answer.** Without Idaho, Utah and Wyoming, synthetic California becomes Texas (64%) plus Pennsylvania (36%). The job loss grows to −1.6% in Panel A (p = 0.001) and −1.4% in Panel B (p = 0.04), an OWE of about −0.22 in both panels. That is still "small" by Dube's −0.4 cutoff, but now statistically significant. It lines up with the leave-one-state-out result for Idaho in Section 6g.
+
+**Verdict on question 8. The \$7.25 cut-off is fine; the reliance on two Mountain-West states is the weak point.**
+
+- **Widening the group changes nothing.** Adding the non-increaser states leaves the OWE where it was, and dropping all ten Southern states still gives a small, non-significant effect.
+- **Idaho and Utah carry the result.** Dube's preferred near-zero estimate rests on two small, fast-growing Mountain-West states whose fast-food employment happened to track California's from 2015 to 2023. Swap them for the next-best match (Texas and Pennsylvania) and you get a −1.6% job loss that is statistically significant. That is exactly the "is the control group really comparable?" question Dube's own earlier work raised, and the paper does not address it.
+- **Two things still hold.** The OWE stays above −0.4 even then. The within-California comparison with full-service restaurants (Section 3), which needs no control states at all, also gives a small effect.
+"""
+
 TEXT["G0"] = r"""
-## 7. Scorecard
+## 9. Scorecard
 """
 
 TEXT["G1"] = r"""
-| Dube's choice | Our verdict | How far does it move his answer? |
-|---|---|---|
-| **Timeline and dropping COVID** | Holds up: his own estimators never give an OWE below −0.4. His particular choices (drop COVID, start in 2015, measure from 2023Q4) each nudge the synthetic estimate toward zero. | Synthetic DiD OWE −0.04 to −0.08 → −0.1 to −0.26 under alternatives |
-| **Dropping the intercept** | Not the standard method, and it is the only reason his case for shared wage/employment weights works. But it doesn't change the answer. | OWE −0.07 to −0.13 across all four versions |
-| **Preferring synthetic DiD over DDD on pre-trends** | Fair over 2015–23. Over 2022–23 the synthetic DiD has its own pre-trend and the full-service DDD does not. Treat them as equals. | Full-service DDD OWE −0.08 / +0.07, so the same conclusion |
-| **Ferman–Pinto instead of clustered SEs** | Right call: clustered SEs give 66% false positives, placebo methods about 5%. But the size adjustment is too strong (slope −0.38, not −1), and California seems to have been left in the placebo pool. | Corrected, the simple DD job loss is no longer significant (p 0.015 → 0.21) |
-| **Population weights** | Over-correct the heteroskedasticity. Square-root weights fit the data better. | Employment effect moves by about 0.2 points |
+| Dube's choice | Our verdict | Direction of Dube's choice vs the alternatives | How far does it move his answer? |
+|---|---|---|---|
+| **Timeline and dropping COVID** | The conclusion survives: his own estimators never give an OWE below −0.4. But the choices are not neutral: dropping COVID, starting in 2015 and measuring from 2023Q4 each push the estimate toward zero. | ⬆ **Toward zero** (smaller job loss) | Synthetic DiD OWE −0.04 to −0.08 → −0.1 to −0.26 under alternatives |
+| **Dropping the intercept** | Not the standard method, and it is the only reason his case for shared wage/employment weights works. But it doesn't change the answer. | ↔ **Neutral** | OWE −0.07 to −0.13 across all four versions |
+| **Preferring synthetic DiD over DDD on pre-trends** | Fair over 2015–23. Over 2022–23 the synthetic DiD has its own pre-trend and the full-service DDD does not. Treat them as equals. | ⬆ **Toward zero** compared with the simple DD and two of the DDDs; ↔ neutral compared with the full-service DDD | Simple DD OWE −0.24 vs synthetic −0.08; full-service DDD −0.08 / +0.07 |
+| **Ferman–Pinto instead of clustered SEs** | Right call: clustered SEs give 66% false positives, placebo methods about 5%. But the size adjustment is too strong (slope −0.38, not −1), and California seems to have been left in the placebo pool. | ⬇ **Against him:** makes the simple DD job loss look significant. ↔ No effect on the point estimates. | Corrected, the simple DD job loss is no longer significant (p 0.015 → 0.21) |
+| **Population weights** | Over-correct the heteroskedasticity. Square-root weights fit the data better. | ⬆ **Slightly toward zero** | Simple DD OWE −0.24 vs −0.26 with square-root weights; employment effect moves by about 0.2 points |
+| **20 federal-minimum control states** | The \$7.25 cut-off doesn't matter: the 24 non-increaser states give the same answer, and so does dropping every Southern state. But the estimate rests on Idaho and Utah, the weakness Dube's own earlier work on distant controls points to. | ↔ **Neutral** for the \$7.25 cut-off; ⬆ **toward zero** through the reliance on Idaho and Utah | OWE −0.08 → −0.08 (non-increasers); −0.22 and significant without the Mountain West |
 
-**Overall.** Dube's central claim holds up under every test we ran: wages rose about 7%, and the employment response is small (OWE above −0.4). Two of his claims deserve more caution:
+Key: ⬆ toward zero means Dube's choice gives a *smaller* job loss than the alternatives we tested. ⬇ means it makes the job loss look larger or more significant. ↔ means little or no difference.
+
+**Overall.** We need to separate two questions.
+
+**Does his conclusion survive? Yes.** Under every test we ran, wages rose about 7% and the employment response is small (OWE above −0.4).
+
+**Were his choices neutral? No.** Counting every judgment call we tested:
+
+- **Seven push the job-loss estimate toward zero:** dropping COVID, starting in 2015, measuring from 2023Q4, preferring the synthetic DiD, using jobs per resident, weighting by population, and a synthetic control dominated by Idaho and Utah.
+- **Two push the other way:** Ferman–Pinto's size adjustment, which makes the simple DD's job loss look significant, and choosing Panel A over Panel B as his headline.
+
+Each choice is defensible on its own, and Dube is unusually open about reporting alternatives (32 estimates plus Panel B). But nothing was registered in advance, and he has a known prior from earlier research. So his preferred estimate is best read as the near-zero end of a plausible range of about −0.04 to −0.26, not its center. Specifically:
 
 - **"Essentially zero" is too strong.** Reasonable alternative choices put the OWE between about −0.1 and −0.26.
 - **The separation effect is sensitive to the starting point.** It ranges from −12% to −22%, because California's separation rate was already falling before the law took effect.
+- **His preferred near-zero estimate leans on Idaho and Utah.** Without the Mountain-West control states, the synthetic estimate becomes a statistically significant −1.6% job loss (OWE −0.22).
 """

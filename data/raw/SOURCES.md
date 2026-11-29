@@ -35,3 +35,11 @@ All files were pulled on 2026-11-23 by `scripts/pull_data.py`. Nothing in `data/
 ## SDID validation data (notebook 2)
 
 - **File:** `validation/california_prop99.csv` (md5 `76ab9d2395c9bc223f5942a37b09c4c6`): the California Prop 99 cigarette panel from the `synthdid` package, `https://raw.githubusercontent.com/synth-inference/synthdid/master/data/california_prop99.csv`. Arkhangelsky et al. (2021) report an SDID estimate of -15.6; our code returns -15.61.
+
+## Non-increaser control states (notebook 3, Section 8)
+
+No data file. The four states added to Dube's 20 (Arkansas, Massachusetts, New Mexico, West Virginia) have the same basic minimum wage on January 1, 2023 (or earlier), on January 1, 2024, and on the current list. Sources:
+- U.S. DOL, "Changes in Basic Minimum Wages in Non-Farm Employment Under State Law: Selected Years 1968 to 2024", https://www.dol.gov/agencies/whd/state/minimum-wage/history (January 1 rates; revised January 2025);
+- U.S. DOL, "State Minimum Wage Laws", https://www.dol.gov/agencies/whd/minimum-wage/state (updated November 5, 2026).
+
+Both were read on 2026-11-28. Florida and Virginia were also flat on January 1, 2023 and 2024 but are higher on the current list, so they are excluded.

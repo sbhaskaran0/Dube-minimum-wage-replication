@@ -19,6 +19,7 @@ def code(src):
 
 
 md("title")
+md("BG")
 md("S0")
 code(r'''
 import sys
