@@ -128,5 +128,52 @@ def pull_qwi_fs():
     pd.DataFrame([s], columns=["file", "md5"]).to_csv(RAW / "qwi" / "qwi_fs_source_md5.csv", index=False)
 
 
+# ---------------------------------------------------------------- GitHub-hosted files
+def _get(url, out):
+    """Plain download (GitHub raw serves gzip-encoded bodies, so byte ranges in fetch() do not line up)."""
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    r = requests.get(url, timeout=600, headers={"User-Agent": "econ430-replication-script"})
+    r.raise_for_status()
+    out.write_bytes(r.content)
+    return out
+
+
+# ---------------------------------------------------------------- COVID policy stringency (critique notebook)
+OXCGRT_URL = "https://raw.githubusercontent.com/OxCGRT/USA-covid-policy/master/data/OxCGRT_US_latest.csv"
+
+
+def pull_covid():
+    """OxCGRT US state stringency index (0-100), daily -> state x quarter mean, CA + 20 controls."""
+    DOWNLOAD_DIR.mkdir(parents=True, exist_ok=True)
+    raw = _get(OXCGRT_URL, DOWNLOAD_DIR / "OxCGRT_US_latest.csv")
+    md5 = hashlib.md5(raw.read_bytes()).hexdigest()
+    d = pd.read_csv(raw, dtype={"RegionCode": str, "Date": str, "Jurisdiction": str}, low_memory=False)
+    col = next(c for c in ["StringencyIndex_Average", "StringencyIndex", "StringencyIndexForDisplay"] if c in d)
+    if "Jurisdiction" in d:
+        d = d[d["Jurisdiction"] == "STATE_WIDE"]
+    d = d[d["RegionCode"].str.lower().isin([f"us_{s}" for s in STATES])].copy()
+    d["state"] = d["RegionCode"].str[-2:]
+    d["yq"] = pd.PeriodIndex(pd.to_datetime(d["Date"], format="%Y%m%d"), freq="Q").astype(str)
+    out = (d.groupby(["state", "yq"])[col].mean().rename("stringency").reset_index())
+    (RAW / "covid").mkdir(parents=True, exist_ok=True)
+    out.to_csv(RAW / "covid" / "oxcgrt_state_quarter.csv", index=False)
+    pd.DataFrame([["OxCGRT_US_latest.csv", md5, col]], columns=["file", "md5", "column"]).to_csv(
+        RAW / "covid" / "oxcgrt_source_md5.csv", index=False)
+    raw.unlink()
+    print(out.shape, out["yq"].min(), "to", out["yq"].max(), "| column:", col, "| md5", md5)
+
+
+# ---------------------------------------------------------------- SDID validation data
+PROP99_URL = "https://raw.githubusercontent.com/synth-inference/synthdid/master/data/california_prop99.csv"
+
+
+def pull_validation():
+    """California Prop 99 cigarette panel used by Arkhangelsky et al. (2021); checks our SDID code."""
+    p = _get(PROP99_URL, RAW / "validation" / "california_prop99.csv")
+    print(p, p.stat().st_size, hashlib.md5(p.read_bytes()).hexdigest())
+
+
 if __name__ == "__main__":
-    {"qcew": pull_qcew, "pop": pull_pop, "qwi": pull_qwi, "qwi_fs": pull_qwi_fs}[sys.argv[1]]()
+    {"qcew": pull_qcew, "pop": pull_pop, "qwi": pull_qwi, "qwi_fs": pull_qwi_fs,
+     "covid": pull_covid, "validation": pull_validation}[sys.argv[1]]()

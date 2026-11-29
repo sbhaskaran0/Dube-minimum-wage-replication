@@ -26,3 +26,12 @@ All files were pulled on 2026-11-23 by `scripts/pull_data.py`. Nothing in `data/
 
 - `census_pop/sc-est2020int-alldata6.csv` (md5 `8474352f5668e52b4d3547dd119e9a39`): 2010–2020 intercensal state estimates by age, sex, race (six mutually exclusive groups) and Hispanic origin. `https://www2.census.gov/programs-surveys/popest/datasets/2010-2020/intercensal/state/asrh/sc-est2020int-alldata6.csv`. Totals = sum over race and age for `SEX = 0`, `ORIGIN = 0`. (The `alldata5` file uses overlapping "alone or in combination" race groups and overstates totals by ~7%.)
 - `census_pop/NST-EST2025-ALLDATA.csv` (md5 `e8cc8ac590ffe5708a2341aea654a115`): Vintage 2025 state totals, 2020–2025. `https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/state/totals/NST-EST2025-ALLDATA.csv`.
+
+## COVID policy stringency (notebook 3)
+
+- **File:** `covid/oxcgrt_state_quarter.csv` (pulled 2026-11-28): quarterly mean of the daily `StringencyIndex` (0-100), state-wide jurisdiction rows, CA + 20 controls, 2020Q1-2022Q4. Treated as 0 outside that range.
+- **Source:** Oxford COVID-19 Government Response Tracker, US states: `https://raw.githubusercontent.com/OxCGRT/USA-covid-policy/master/data/OxCGRT_US_latest.csv` (source md5 in `covid/oxcgrt_source_md5.csv`).
+
+## SDID validation data (notebook 2)
+
+- **File:** `validation/california_prop99.csv` (md5 `76ab9d2395c9bc223f5942a37b09c4c6`): the California Prop 99 cigarette panel from the `synthdid` package, `https://raw.githubusercontent.com/synth-inference/synthdid/master/data/california_prop99.csv`. Arkhangelsky et al. (2021) report an SDID estimate of -15.6; our code returns -15.61.
