@@ -1,0 +1,27 @@
+\begin{table}[!htbp]
+\centering
+\caption{SDID robustness to tuning: QCEW fast food, Panel A (Dube 2026 vs. replication)}
+\label{tab:c1_replication}
+\footnotesize
+\begin{threeparttable}
+\begin{tabular}{l*{6}{c}}
+\toprule
+ & \multicolumn{3}{c}{Dube (2026)} & \multicolumn{3}{c}{Replication} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Specification & Wage (\%) & Emp (\%) & OWE & Wage (\%) & Emp (\%) & OWE \\
+\midrule
+1 Baseline & $+6.99$ & $-0.26$ & $-0.037$ & $+7.42$ & $-0.59$ & $-0.080$ \\
+2 No ridge penalty & $+7.08$ & $-0.05$ & $-0.007$ & $+7.17$ & $-0.28$ & $-0.040$ \\
+3 Penalty x 0.5 & $+6.80$ & $-0.36$ & $-0.054$ & $+7.25$ & $-0.37$ & $-0.051$ \\
+4 Penalty x 2 & $+6.99$ & $-0.24$ & $-0.034$ & $+7.49$ & $-0.92$ & $-0.123$ \\
+5 Separate wage and emp weights & $+5.24$ & $-0.26$ & $-0.049$ & $+4.59$ & $-0.59$ & $-0.129$ \\
+6 No simplex constraint & $+8.04$ & $-0.79$ & $-0.098$ & $+8.24$ & $-0.49$ & $-0.059$ \\
+7 Stata sdid / ADHS with intercept & $+6.85$ & $-0.46$ & $-0.068$ & $+6.84$ & $-0.49$ & $-0.072$ \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]
+\footnotesize
+\item \textit{Notes:} QCEW SDID, California vs. 20 federal-minimum-wage controls, fast food, Panel A. Rows 2–6 change one setting at a time. Row 7: Dube runs the Stata sdid command; we use our own textbook SDID with intercept (validated on the Prop 99 example, Section 3.2) and report its time-weighted effect.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}

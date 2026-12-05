@@ -174,6 +174,19 @@ def pull_validation():
     print(p, p.stat().st_size, hashlib.md5(p.read_bytes()).hexdigest())
 
 
+# ---------------------------------------------------------------- the paper itself (notebook 4 crops its figures)
+PAPER_URL = "https://www.nber.org/system/files/working_papers/w35171/w35171.pdf"
+
+
+def pull_paper():
+    out = RAW / "paper" / "w35171.pdf"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    r = requests.get(PAPER_URL, timeout=300, headers={"User-Agent": "Mozilla/5.0"})
+    r.raise_for_status()
+    out.write_bytes(r.content)
+    print(out, len(r.content), hashlib.md5(r.content).hexdigest())
+
+
 if __name__ == "__main__":
     {"qcew": pull_qcew, "pop": pull_pop, "qwi": pull_qwi, "qwi_fs": pull_qwi_fs,
-     "covid": pull_covid, "validation": pull_validation}[sys.argv[1]]()
+     "covid": pull_covid, "validation": pull_validation, "paper": pull_paper}[sys.argv[1]]()
