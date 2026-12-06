@@ -1,4 +1,4 @@
-# Econ 430 Project 2: replication of Dube (2026), California's $20 fast-food minimum wage
+# Replication of Dube (2026), California's $20 fast-food minimum wage
 
 Paper: Arindrajit Dube (2026), "Labor Market Effects of California's $20 Fast-Food Minimum Wage," NBER Working Paper 35171.
 
